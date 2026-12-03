@@ -1,5 +1,6 @@
 import { createDecipheriv, createCipheriv, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -7,7 +8,7 @@ import { createChatGPT } from "./sdk/packages/local/dist/index.js";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const key = await readFile(join(root, "storage.key"));
-const bankFile = join(root, "../../..", "weakness-study/current/app/static/past-exam/bank-v5.js");
+const bankFile = join(homedir(), "weakness-study/current/app/static/past-exam/bank-v5.js");
 const bank = vm.runInNewContext(await readFile(bankFile, "utf8") + "\n bank");
 const chunks = [];
 for await (const chunk of process.stdin) chunks.push(chunk);

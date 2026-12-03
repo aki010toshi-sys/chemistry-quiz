@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 from flask import abort, jsonify, request, session
 
-RUNTIME = Path.home() / ".local/share/chemistry-quiz-chatgpt"
+RUNTIME = Path.home() / ".local/share/weakness-study/chemistry-quiz-chatgpt"
 
 
 def register(app, owner):
