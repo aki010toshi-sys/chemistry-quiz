@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="センター試験・旧課程共通テストの出題内容を、ランダムな知識問題で復習。">
 <title>化学の○×ドリル</title>
-<link rel="stylesheet" href="./style-v5.css">
+<link rel="stylesheet" href="./style-v6.css">
 <script defer src="./bank-v5.js"></script>
-<script defer src="./app-v5.js"></script>
+<script defer src="./app-v6.js"></script>
 </head>
 <body>
 <header><div class="wrap header"><span class="mark" aria-hidden="true">✓</span><strong>過去問ドリル</strong><span id="stats" class="stats"></span></div></header>
@@ -27,6 +27,12 @@
 <div id="feedback" hidden aria-live="polite"><strong id="result"></strong><p id="explanation"></p><p class="detail"><strong>補足</strong><span id="detail"></span></p></div>
 <div class="actions"><a id="source" target="_blank" rel="noopener"></a><button id="next" type="button">次の問題</button></div>
 </article>
+<section id="analysis-panel" aria-labelledby="analysis-title" hidden>
+<h2 id="analysis-title">誤答分析</h2>
+<button id="analyze" type="button" disabled>ChatGPTで誤答を分析</button>
+<p id="analysis-status" role="status"></p>
+<div id="analysis-result"></div>
+</section>
 <p class="note">掲載問題は、参照先の設問で扱われた知識をもとに作成した復習用の問題です。</p>
 <p class="note">2021年の第2日程は1月30・31日実施。2月13・14日の特例追試験は問題非公表のため収録対象外です。</p>
 <noscript>出題するには JavaScript を有効にしてください。</noscript>

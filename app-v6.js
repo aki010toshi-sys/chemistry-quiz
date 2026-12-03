@@ -1,0 +1,163 @@
+"use strict";
+const byId = id => document.getElementById(id);
+const exam = byId("exam");
+const session = byId("session");
+const year = byId("year");
+const topic = byId("topic");
+const question = byId("question");
+const options = byId("options");
+const feedback = byId("feedback");
+const source = byId("source");
+const next = byId("next");
+let queue = [];
+let pool = [];
+let previous;
+let answered = 0;
+let correct = 0;
+const mistakes = new Set();
+const questionIndexes = new Map(bank.map((item, index) => [item, index]));
+const analyze = byId("analyze");
+const analysisStatus = byId("analysis-status");
+const analysisResult = byId("analysis-result");
+const analysisUrl = "../../api/chemistry-quiz/analysis";
+let analysisCsrf = "";
+let analysisPending = false;
+
+function updateAnalysisButton() {
+  analyze.disabled = analysisPending || mistakes.size === 0;
+  analyze.textContent = `ChatGPTで誤答を分析（直近${Math.min(mistakes.size, 25)}問）`;
+}
+
+async function loadAnalysisAccess() {
+  try {
+    const response = await fetch(analysisUrl, { cache: "no-store" });
+    if (!response.ok) return;
+    ({ csrf: analysisCsrf } = await response.json());
+    byId("analysis-panel").hidden = !analysisCsrf;
+  } catch {
+    // The public drill remains usable when analysis is unavailable.
+  }
+}
+
+analyze.addEventListener("click", async () => {
+  analysisPending = true;
+  updateAnalysisButton();
+  analysisStatus.textContent = "分析中…";
+  analysisResult.textContent = "";
+  try {
+    const response = await fetch(analysisUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF": analysisCsrf },
+      body: JSON.stringify({ mistakes: [...mistakes].slice(-25) })
+    });
+    if (response.status === 401 || response.status === 403) {
+      analysisStatus.textContent = "学習サイトに再ログインしてから、このページを開き直してください。";
+      return;
+    }
+    if (!response.ok) throw new Error("Analysis unavailable");
+    const { analysis } = await response.json();
+    analysisResult.textContent = analysis;
+    analysisStatus.textContent = "分析が完了しました。";
+  } catch {
+    analysisStatus.textContent = "分析を実行できませんでした。少し待ってからお試しください。";
+  } finally {
+    analysisPending = false;
+    updateAnalysisButton();
+  }
+});
+
+function shuffle(items) {
+  const result = [...items];
+  for (let position = result.length - 1; position > 0; position--) {
+    const other = Math.floor(Math.random() * (position + 1));
+    [result[position], result[other]] = [result[other], result[position]];
+  }
+  return result;
+}
+
+function updateStats() {
+  byId("stats").textContent = `${answered}問解答 · ${correct}問正解`;
+}
+
+function showQuestion(moveFocus = false) {
+  options.replaceChildren();
+  feedback.hidden = true;
+  source.hidden = true;
+  next.disabled = pool.length === 0;
+  if (!pool.length) {
+    byId("tag").textContent = "該当なし";
+    byId("count").textContent = "0問";
+    question.textContent = "この条件に合う問題はありません。";
+    return;
+  }
+  if (!queue.length) {
+    queue = shuffle(pool);
+    if (queue.length > 1 && queue[0] === previous) {
+      queue.push(queue.shift());
+    }
+  }
+  const item = queue.shift();
+  previous = item;
+  byId("tag").textContent = `${item.year}年度 · ${item.exam} · ${item.session} · ${item.topic}`;
+  byId("count").textContent = `対象 ${pool.length}問`;
+  question.textContent = item.prompt;
+  if (moveFocus) question.focus();
+
+  for (const choice of [{ value: true, label: "○ 正しい" }, { value: false, label: "× 誤り" }]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.textContent = choice.label;
+    button.dataset.answer = String(choice.value);
+    button.addEventListener("click", () => {
+      const wasCorrect = choice.value === item.answer;
+      answered++;
+      correct += Number(wasCorrect);
+      updateStats();
+      for (const candidate of options.children) {
+        candidate.disabled = true;
+        if (candidate.dataset.answer === String(item.answer)) candidate.classList.add("correct");
+      }
+      if (!wasCorrect) {
+        button.classList.add("wrong");
+        const index = questionIndexes.get(item);
+        mistakes.delete(index);
+        mistakes.add(index);
+        updateAnalysisButton();
+      }
+      byId("result").textContent = wasCorrect ? "正解" : `不正解 · 正解は ${item.answer ? "○" : "×"}`;
+      byId("explanation").textContent = item.explanation;
+      byId("detail").textContent = item.detail;
+      source.href = item.url;
+      source.textContent = `元の設問を確認（${item.reference}）`;
+      source.hidden = false;
+      feedback.hidden = false;
+      next.focus();
+    }, { once: true });
+    options.append(button);
+  }
+}
+
+function applyFilters() {
+  pool = bank.filter(item => (!exam.value || item.exam === exam.value)
+    && (!year.value || item.year === Number(year.value))
+    && (!session.value || (session.value === "main"
+      ? item.session === "本試験" || item.session === "第1日程"
+      : item.session.startsWith("追・") || item.session.startsWith("第2日程")))
+    && (!topic.value || item.topic === topic.value));
+  queue = [];
+  showQuestion();
+}
+
+for (const name of ["理論化学", "無機化学", "有機化学", "高分子化学"]) {
+  topic.add(new Option(name));
+}
+for (const value of [...new Set(bank.map(item => item.year))].sort((a, b) => b - a)) {
+  year.add(new Option(`${value}年度`, String(value)));
+}
+for (const filter of [exam, year, session, topic]) filter.addEventListener("change", applyFilters);
+next.addEventListener("click", () => showQuestion(true));
+updateStats();
+applyFilters();
+
+void loadAnalysisAccess();
