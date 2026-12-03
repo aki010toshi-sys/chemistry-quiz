@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="センター試験・旧課程共通テストの出題内容を、ランダムな知識問題で復習。">
+<title>化学の○×ドリル</title>
+<link rel="stylesheet" href="./style-v5.css">
+<script defer src="./bank-v5.js"></script>
+<script defer src="./app-v5.js"></script>
+</head>
+<body>
+<header><div class="wrap header"><span class="mark" aria-hidden="true">✓</span><strong>過去問ドリル</strong><span id="stats" class="stats"></span></div></header>
+<main class="wrap">
+<h1>化学の○×ドリル</h1>
+<p class="intro">センター試験・旧課程共通テストの化学。記述が正しければ○、誤っていれば×。</p>
+<section class="filters" aria-label="出題範囲">
+<label>試験<select id="exam"><option value="">すべて</option><option>センター試験</option><option>共通テスト（旧課程）</option></select></label>
+<label>年度<select id="year"><option value="">すべて</option></select></label>
+<label>実施区分<select id="session"><option value="">すべて</option><option value="main">本試験・第1日程</option><option value="makeup">追・再試験・第2日程</option></select></label>
+<label>分野<select id="topic"><option value="">すべて</option></select></label>
+</section>
+<article aria-labelledby="question">
+<div class="meta"><span id="tag"></span><span id="count"></span></div>
+<h2 id="question" tabindex="-1"></h2>
+<div id="options"></div>
+<div id="feedback" hidden aria-live="polite"><strong id="result"></strong><p id="explanation"></p><p class="detail"><strong>補足</strong><span id="detail"></span></p></div>
+<div class="actions"><a id="source" target="_blank" rel="noopener"></a><button id="next" type="button">次の問題</button></div>
+</article>
+<p class="note">掲載問題は、参照先の設問で扱われた知識をもとに作成した復習用の問題です。</p>
+<p class="note">2021年の第2日程は1月30・31日実施。2月13・14日の特例追試験は問題非公表のため収録対象外です。</p>
+<noscript>出題するには JavaScript を有効にしてください。</noscript>
+</main>
+</body>
+</html>
