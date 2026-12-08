@@ -7,7 +7,7 @@
 <title>化学の○×ドリル</title>
 <link rel="stylesheet" href="./style-v6.css">
 <script defer src="./bank-v5.js"></script>
-<script defer src="./app-v6.js"></script>
+<script defer src="./app-v7.js"></script>
 </head>
 <body>
 <header><div class="wrap header"><span class="mark" aria-hidden="true">✓</span><strong>過去問ドリル</strong><span id="stats" class="stats"></span></div></header>
@@ -29,6 +29,7 @@
 </article>
 <section id="analysis-panel" aria-labelledby="analysis-title" hidden>
 <h2 id="analysis-title">誤答分析</h2>
+<p class="note">新しい誤答があれば5問ごとに自動分析します。</p>
 <button id="analyze" type="button" disabled>ChatGPTで誤答を分析</button>
 <p id="analysis-status" role="status"></p>
 <div id="analysis-result"></div>
