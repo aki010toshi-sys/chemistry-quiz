@@ -18,16 +18,28 @@ def register(app, owner):
         if request.content_length is None or request.content_length > 40000:
             abort(413)
         payload = request.get_json(silent=True)
-        mistakes = payload.get("mistakes") if isinstance(payload, dict) else None
-        if not isinstance(mistakes, list) or not 1 <= len(mistakes) <= 25:
-            abort(400)
-        if any(type(index) is not int or index < 0 for index in mistakes):
+        attempts = payload.get("attempts") if isinstance(payload, dict) else None
+        if attempts is None:
+            mistakes = payload.get("mistakes") if isinstance(payload, dict) else None
+            if not isinstance(mistakes, list) or not 1 <= len(mistakes) <= 25:
+                abort(400)
+            attempts = mistakes
+        else:
+            if not isinstance(attempts, list) or len(attempts) != 20:
+                abort(400)
+            if any(not isinstance(entry, dict) or type(entry.get("index")) is not int
+                   or (entry.get("selected") is not None and type(entry["selected"]) is not bool)
+                   or "selected" not in entry or type(entry.get("review")) is not bool
+                   for entry in attempts):
+                abort(400)
+        if any(not 0 <= (entry if type(entry) is int else entry.get("index", -1)
+                        if isinstance(entry, dict) else -1) < 100000 for entry in attempts):
             abort(400)
         try:
             result = subprocess.run(
                 ["/usr/bin/flock", "-n", str(RUNTIME / "analysis.lock"),
                  str(RUNTIME / "node"), str(RUNTIME / "analyze.mjs")],
-                input=json.dumps(mistakes), text=True, capture_output=True,
+                input=json.dumps(attempts), text=True, capture_output=True,
                 cwd=RUNTIME, timeout=45, check=True,
             )
             return jsonify(analysis=result.stdout), 200, {"Cache-Control": "no-store"}

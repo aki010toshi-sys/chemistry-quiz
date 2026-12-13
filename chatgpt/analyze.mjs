@@ -12,8 +12,8 @@ const bankFile = join(homedir(), "weakness-study/current/app/static/past-exam/ba
 const bank = vm.runInNewContext(await readFile(bankFile, "utf8") + "\n bank");
 const chunks = [];
 for await (const chunk of process.stdin) chunks.push(chunk);
-const indexes = JSON.parse(Buffer.concat(chunks));
-if (indexes.some(index => !bank[index])) process.exit(2);
+const attempts = JSON.parse(Buffer.concat(chunks));
+if (attempts.some(entry => !bank[typeof entry === "number" ? entry : entry.index])) process.exit(2);
 
 const chatgpt = createChatGPT({
   appName: "Chemistry Quiz",
@@ -42,10 +42,13 @@ const [model] = await chatgpt.listModels();
 if (!model) process.exit(3);
 const { text } = await chatgpt.streamResponse({
   model: model.slug,
-  instructions: "高校化学の正誤問題の誤答を日本語で分析してください。誤答数から原因を断定せず、混同の可能性、判断の根拠、復習の優先順位を簡潔に整理してください。各項目では該当する問題番号に触れてください。",
-  input: JSON.stringify(indexes.map((index, position) => {
-    const { topic, prompt, answer, explanation, detail } = bank[index];
-    return { number: position + 1, topic, prompt, answer, selected: !answer, explanation, detail };
+  instructions: "高校化学の20問の解答を日本語で簡潔に分析してください。初回正解、誤答・わからない、解き直しでの改善を比較し、定着の手がかりと次に復習する項目を示してください。長期記憶や誤答原因を断定せず、問題番号を示してください。",
+  input: JSON.stringify(attempts.map((entry, position) => {
+    const legacy = typeof entry === "number";
+    const { topic, prompt, answer, explanation } = bank[legacy ? entry : entry.index];
+    const selected = legacy ? !answer : entry.selected;
+    return { number: position + 1, topic, prompt, answer, selected,
+      correct: selected === answer, review: !legacy && entry.review, explanation };
   }))
 });
 if (!text.trim()) process.exit(4);
