@@ -5,34 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="センター試験・旧課程共通テストの出題内容を、ランダムな知識問題で復習。">
 <title>化学の○×ドリル</title>
-<link rel="stylesheet" href="./style-v6.css">
+<link rel="stylesheet" href="./style-v10.css">
 <script defer src="./bank-v5.js"></script>
-<script defer src="./app-v9.js"></script>
+<script defer src="./app-v10.js"></script>
 </head>
 <body>
 <header><div class="wrap header"><span class="mark" aria-hidden="true">✓</span><strong>過去問ドリル</strong><span id="stats" class="stats"></span></div></header>
 <main class="wrap">
 <h1>化学の○×ドリル</h1>
-<p class="intro">センター試験・旧課程共通テストの化学。記述が正しければ○、誤っていれば×。</p>
+<section id="menu"><p class="intro">センター試験・旧課程共通テストの化学。記述が正しければ○、誤っていれば×。</p>
 <section class="filters" aria-label="出題範囲">
 <label>試験<select id="exam"><option value="">すべて</option><option>センター試験</option><option>共通テスト（旧課程）</option></select></label>
 <label>年度<select id="year"><option value="">すべて</option></select></label>
 <label>実施区分<select id="session"><option value="">すべて</option><option value="main">本試験・第1日程</option><option value="makeup">追・再試験・第2日程</option></select></label>
 <label>分野<select id="topic"><option value="">すべて</option></select></label>
 </section>
-<article aria-labelledby="question">
+<p id="availability" role="status"></p><button id="start">始める</button></section>
+<article id="quiz" hidden aria-labelledby="question">
 <div class="meta"><span id="tag"></span><span id="count"></span></div>
 <h2 id="question" tabindex="-1"></h2>
 <div id="options"></div>
 <div id="feedback" hidden aria-live="polite"><strong id="result"></strong><p id="explanation"></p><p class="detail"><strong>補足</strong><span id="detail"></span></p></div>
 <div class="actions"><a id="source" target="_blank" rel="noopener"></a><button id="next" type="button">次の問題</button></div>
 </article>
-<section id="analysis-panel" aria-labelledby="analysis-title" hidden>
-<h2 id="analysis-title">誤答分析</h2>
-<p class="note">新しい誤答があれば5問ごとに自動分析します。</p>
-<button id="analyze" type="button" disabled>ChatGPTで誤答を分析</button>
+<section id="summary" hidden>
+<h2 id="summary-title" tabindex="-1">20問の結果</h2>
+<p id="score"></p>
+<h3>記憶度の目安</h3>
+<p class="note">5問ごとの正答率です。長期記憶の測定値ではありません。</p>
+<div id="chart"></div>
+<p id="review-score"></p>
+<section id="analysis-panel" hidden>
+<h3>ChatGPTの定着度分析</h3>
 <p id="analysis-status" role="status"></p>
 <div id="analysis-result"></div>
+<button id="analyze" hidden>分析を再試行</button>
+</section>
+<div class="actions"><button id="retry">再挑戦</button><button id="back">メインメニューに戻る</button></div>
 </section>
 <p class="note">掲載問題は、参照先の設問で扱われた知識をもとに作成した復習用の問題です。</p>
 <p class="note">2021年の第2日程は1月30・31日実施。2月13・14日の特例追試験は問題非公表のため収録対象外です。</p>
