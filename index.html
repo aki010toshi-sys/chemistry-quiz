@@ -7,7 +7,7 @@
 <title>化学の○×ドリル</title>
 <link rel="stylesheet" href="./style-v10.css">
 <script defer src="./bank-v5.js"></script>
-<script defer src="./app-v10.js"></script>
+<script defer src="./app-v11.js"></script>
 </head>
 <body>
 <header><div class="wrap header"><span class="mark" aria-hidden="true">✓</span><strong>過去問ドリル</strong><span id="stats" class="stats"></span></div></header>
@@ -20,7 +20,7 @@
 <label>実施区分<select id="session"><option value="">すべて</option><option value="main">本試験・第1日程</option><option value="makeup">追・再試験・第2日程</option></select></label>
 <label>分野<select id="topic"><option value="">すべて</option></select></label>
 </section>
-<p id="availability" role="status"></p><button id="start">始める</button></section>
+<p id="availability" role="status"></p><button id="start">始める</button><details id="advice-history"><summary>アドバイス履歴</summary><div id="advice-entries"></div></details></section>
 <article id="quiz" hidden aria-labelledby="question">
 <div class="meta"><span id="tag"></span><span id="count"></span></div>
 <h2 id="question" tabindex="-1"></h2>
